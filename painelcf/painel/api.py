@@ -6,6 +6,7 @@ GET /api/saude
 """
 
 import calendar
+from concurrent.futures import ThreadPoolExecutor
 import re
 import time
 from collections.abc import Callable
@@ -195,6 +196,37 @@ def processos(params: dict, datajud: Callable[[], ClienteDataJud] = ClienteDataJ
     return {"processos": datajud().processos(numeros)}
 
 
+def djen_processos(params: dict, djen: Callable[[], ClienteDJEN] = _djen_padrao) -> dict:
+    """Publicações brutas do DJEN (texto completo) de até 15 processos, para conferência da carteira.
+
+    Devolve {"processos": {numero: [comunicações]}, "erros": {numero: mensagem}}."""
+    numeros = [re.sub(r"\D", "", n) for n in (params.get("numeros") or "").split(",")]
+    numeros = list(dict.fromkeys(n for n in numeros if len(n) == 20))
+    if not numeros:
+        raise ErroPedido("Informe os números dos processos (20 dígitos), separados por vírgula.")
+    if len(numeros) > 15:
+        raise ErroPedido("Máximo de 15 processos por consulta.")
+    cli = djen()
+
+    def um(numero: str):
+        try:
+            itens, _, _ = cli.consultar({"numeroProcesso": numero}, max_paginas=5)
+            return numero, itens, None
+        except AcessoBloqueado:
+            raise
+        except ErroDJEN as e:
+            return numero, None, str(e)
+
+    processos, erros = {}, {}
+    with ThreadPoolExecutor(3) as ex:
+        for numero, itens, erro in ex.map(um, numeros):
+            if erro:
+                erros[numero] = erro
+            else:
+                processos[numero] = itens
+    return {"processos": processos, "erros": erros}
+
+
 def saude(djen: Callable[[], ClienteDJEN] = _djen_padrao, params: dict | None = None) -> dict:
     """Testa o acesso ao DJEN a partir deste servidor (o CNJ bloqueia IPs fora do Brasil).
 
@@ -228,6 +260,8 @@ def responder(caminho: str, params: dict) -> tuple[int, dict]:
             return 200, publicacoes(params)
         if rota == "processos":
             return 200, processos(params)
+        if rota == "djen_processos":
+            return 200, djen_processos(params)
         if rota == "saude":
             return 200, saude(params=params)
         return 404, {"erro": "Rota não encontrada."}

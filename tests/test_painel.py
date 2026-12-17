@@ -31,6 +31,20 @@ def djen_falso(paginas, urls=None):
     return lambda: ClienteDJEN(pausa=0, buscar=buscar)
 
 
+class TestDjenProcessos(unittest.TestCase):
+    def test_publicacoes_brutas_por_processo(self):
+        def buscar(url):
+            n = url.split("numeroProcesso=")[1].split("&")[0]
+            return json.dumps({"count": 1, "items": [dict(ITEM, numero_processo=n)]}).encode()
+        r = api.djen_processos({"numeros": "8000001-10.2025.8.05.0001,80000021020258050001"},
+                               lambda: ClienteDJEN(pausa=0, buscar=buscar))
+        self.assertEqual(sorted(r["processos"]), ["80000011020258050001", "80000021020258050001"])
+        self.assertIn("texto", r["processos"]["80000011020258050001"][0])  # texto completo, sem cortes
+        self.assertEqual(r["erros"], {})
+        with self.assertRaises(api.ErroPedido):
+            api.djen_processos({"numeros": ",".join(f"{i:020d}" for i in range(16))})
+
+
 class TestPeriodo(unittest.TestCase):
     def test_mes_e_ano(self):
         hoje = date(2026, 10, 29)
