@@ -16,7 +16,7 @@ from pathlib import Path
 
 DATAJUD = "https://api-publica.datajud.cnj.jus.br/api_publica_tjba/_search"
 # Chave pública divulgada na wiki do DataJud; se o CNJ trocar, informe a nova em DATAJUD_API_KEY.
-CHAVE = os.environ.get("DATAJUD_API_KEY", "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==")
+CHAVE = os.environ.get("DATAJUD_API_KEY", "TXpyMllLSUJIOW84aDU4bldtY2M6ZnQxaTN0WkxRcENaanQzWU9aRGw2dw==")
 IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/estados/29/municipios"
 SAIDA = Path(__file__).resolve().parents[1] / "config" / "codigos_origem_tjba.json"
 

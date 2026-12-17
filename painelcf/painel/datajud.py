@@ -15,7 +15,7 @@ from collections import defaultdict
 from collections.abc import Callable
 
 BASE = "https://api-publica.datajud.cnj.jus.br"
-CHAVE_PUBLICA = "cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw=="
+CHAVE_PUBLICA = "TXpyMllLSUJIOW84aDU4bldtY2M6ZnQxaTN0WkxRcENaanQzWU9aRGw2dw=="
 
 # Segmento J.TR do número CNJ -> índice do DataJud.
 _UF_ESTADUAL = ["ac", "al", "ap", "am", "ba", "ce", "dft", "es", "go", "ma", "mt", "ms", "mg", "pa", "pb",
